@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Modern Pomodoro Dashboard</title>
+</head>
+
+<body>
+
+  <header class="dashboard-header">
+    <h1>FOCUS DASHBOARD</h1>
+  </header>
+
+  <main class="dashboard-container">
+
+    <section class="pomodoro-section">
+      <h2>타이머</h2>
+      <div class="timer-display">25:00</div>
+      <div class="timer-controls">
+        <button type="button" class="btn-start">시작</button>
+        <button type="button" class="btn-stop">정지</button>
+      </div>
+    </section>
+
+    <section class="todo-section">
+      <h2>할 일</h2>
+      <div class="todo-input-area">
+        <input type="text" id="todoInput" placeholder="할 일을 입력하세요">
+        <button type="button" class="btn-add">추가</button>
+      </div>
+      <ul class="todo-list">
+      </ul>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
+
+/* 1. 기본 스타일 */
+body {
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-family: "Pretendard", sans-serif;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+}
+
+/* 2. Glassmorphism 카드 공통 스타일 */
+.pomodoro-section,
+.todo-section {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 2rem;
+  margin: 1rem 0;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+/* 타이머 디자인 */
+.timer-display {
+  font-size: 4rem;
+  font-weight: bold;
+  margin: 1rem 0;
+  color: #38bdf8;
+}
+
+/* 버튼 공통 디자인 */
+button {
+  background: #334155;
+  color: white;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: #475569;
+  transform: translateY(-2px);
+}
+
+/* 할 일 입력창 디자인 */
+.todo-input-area input {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid #334155;
+  padding: 0.8rem;
+  border-radius: 10px;
+  color: white;
+  width: 60%;
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 1rem;
+  text-align: left;
+}
+
+// 요소 선택
+const todoInput = document.getElementById("todoInput");
+const addButton = document.querySelector(".btn-add");
+const todoList = document.querySelector(".todo-list");
+
+// 할 일 추가 함수
+function addTodo() {
+  const text = todoInput.value.trim();
+  if (text === "") return; // 빈 값일 경우 추가 안 함
+
+  // 1. 리스트 아이템 생성
+  const li = document.createElement("li");
+  li.style.display = "flex";
+  li.style.justifyContent = "space-between";
+  li.style.marginBottom = "10px";
+  li.style.color = "#f8fafc";
+
+  // 2. 텍스트 노드와 삭제 버튼 생성
+  li.innerHTML = `
+        <span>${text}</span>
+        <button class="btn-delete" style="background:#e11d48; margin-left:10px;">X</button>
+    `;
+
+  // 3. 삭제 버튼 클릭 이벤트
+  li.querySelector(".btn-delete").addEventListener("click", function () {
+    li.remove();
+  });
+
+  // 4. 목록에 추가 및 입력창 초기화
+  todoList.appendChild(li);
+  todoInput.value = "";
+}
+
+// '등록' 버튼 클릭 시
+addButton.addEventListener("click", addTodo);
+
+// '엔터' 키 입력 시
+todoInput.addEventListener("keypress", function (e) {
+  if (e.key === "Enter") {
+    addTodo();
+  }
+});
+
+// 타이머 관련 변수
+let timeLeft = 1500; // 25분 (초 단위)
+let timerId = null;
+const timerDisplay = document.querySelector(".timer-display");
+const btnStart = document.querySelector(".btn-start");
+const btnStop = document.querySelector(".btn-stop");
+
+// 시간 형식을 MM:SS로 변환하는 함수
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(
+    remainingSeconds
+  ).padStart(2, "0")}`;
+}
+
+// 타이머 시작 함수
+function startTimer() {
+  if (timerId !== null) return; // 이미 작동 중이면 중복 실행 방지
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    timerDisplay.innerText = formatTime(timeLeft);
+
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      timerId = null;
+      alert("집중 시간이 끝났습니다! 휴식을 취하세요.");
+      timeLeft = 1500; // 시간 초기화
+      timerDisplay.innerText = "25:00";
+    }
+  }, 1000);
+}
+
+// 타이머 정지 함수
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = null;
+}
+
+// 버튼 이벤트 연결
+btnStart.addEventListener("click", startTimer);
+btnStop.addEventListener("click", stopTimer);
